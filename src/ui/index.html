@@ -1,0 +1,455 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="initial-scale=1.0, user-scalable=no" />
+    <title>无人机管控平台</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { height: 100%; width: 100%; overflow: hidden; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
+
+      /* ============ 地图底板：铺满整个主界面 ============ */
+      #container {
+        position: absolute;
+        left: 0; top: 0; right: 0; bottom: 0;
+        background: #0e2233;
+      }
+
+      /* ============ 顶部标题栏 ============ */
+      .top-bar {
+        position: absolute;
+        left: 0; top: 0; right: 0;
+        height: 56px;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(180deg, rgba(13, 45, 74, 0.85), rgba(13, 45, 74, 0.25));
+        border-bottom: 1px solid rgba(80, 180, 220, 0.35);
+        pointer-events: none;
+      }
+      .top-bar .title {
+        color: #eaf6ff;
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 4px;
+        text-shadow: 0 0 12px rgba(70, 190, 230, 0.6);
+      }
+      .top-bar .back {
+        position: absolute;
+        left: 16px;
+        color: #9fd6ec;
+        font-size: 13px;
+        pointer-events: auto;
+      }
+
+      /* ============ 左侧面板：无人机列表 + 任务面板 ============ */
+      .left-panel {
+        position: absolute;
+        left: 12px;
+        top: 68px;
+        bottom: 68px;
+        width: 340px;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+      .panel-card {
+        background: rgba(9, 30, 48, 0.78);
+        border: 1px solid rgba(74, 178, 214, 0.35);
+        border-radius: 6px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(4px);
+      }
+      .panel-card .card-head {
+        height: 36px;
+        padding: 0 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid rgba(74, 178, 214, 0.25);
+      }
+      .panel-card .card-head .card-title {
+        color: #cfeefb;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 1px;
+      }
+      .panel-card .card-head .card-count {
+        color: #6fb6cf;
+        font-size: 12px;
+      }
+      .panel-card .card-body { padding: 10px 12px; }
+
+      /* ---- 筛选表单 ---- */
+      .filter-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px 10px;
+      }
+      .filter-item { display: flex; flex-direction: column; gap: 4px; }
+      .filter-item.full { grid-column: 1 / -1; }
+      .filter-item label {
+        color: #8fcbe0;
+        font-size: 12px;
+      }
+      .filter-item select,
+      .filter-item input {
+        height: 28px;
+        padding: 0 8px;
+        color: #e8f4fa;
+        background: rgba(20, 55, 78, 0.8);
+        border: 1px solid rgba(74, 178, 214, 0.4);
+        border-radius: 4px;
+        outline: none;
+        font-size: 13px;
+      }
+      .filter-item select:focus,
+      .filter-item input:focus { border-color: #4fc3f7; }
+      .filter-actions {
+        margin-top: 10px;
+        display: flex;
+        gap: 10px;
+      }
+      .btn-search {
+        flex: 1;
+        height: 30px;
+        color: #06222f;
+        background: linear-gradient(180deg, #4fc3f7, #2997c7);
+        border: none;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .btn-search:hover { filter: brightness(1.1); }
+
+      /* ---- 列表卡片通用 ---- */
+      .list { display: flex; flex-direction: column; gap: 8px; }
+      .list-item {
+        padding: 8px 10px;
+        background: rgba(18, 48, 70, 0.6);
+        border: 1px solid rgba(74, 178, 214, 0.2);
+        border-left: 3px solid #2997c7;
+        border-radius: 4px;
+      }
+      .list-item .row1 {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 4px;
+      }
+      .list-item .name {
+        color: #e8f4fa;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .list-item .meta {
+        color: #8fcbe0;
+        font-size: 12px;
+        line-height: 1.7;
+      }
+
+      /* 无人机状态点 */
+      .status-dot {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 12px;
+      }
+      .status-dot::before {
+        content: "";
+        width: 8px; height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .status-online::before { background: #35d07f; box-shadow: 0 0 6px #35d07f; }
+      .status-offline::before { background: #8a97a3; }
+
+      /* 任务状态徽标 */
+      .badge {
+        display: inline-block;
+        padding: 1px 8px;
+        border-radius: 10px;
+        font-size: 12px;
+      }
+      .badge-done     { color: #35d07f; background: rgba(53, 208, 127, 0.15); }
+      .badge-partial  { color: #f5b14c; background: rgba(245, 177, 76, 0.15); }
+      .badge-doing    { color: #4fc3f7; background: rgba(79, 195, 247, 0.15); }
+
+      /* ============ 底部导航栏 ============ */
+      .bottom-bar {
+        position: absolute;
+        left: 0; right: 0; bottom: 0;
+        height: 56px;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 34px;
+        background: linear-gradient(0deg, rgba(13, 45, 74, 0.85), rgba(13, 45, 74, 0.25));
+        border-top: 1px solid rgba(80, 180, 220, 0.35);
+      }
+      .nav-item {
+        color: #9fd6ec;
+        font-size: 13px;
+        text-align: center;
+        cursor: pointer;
+      }
+      .nav-item.active { color: #4fc3f7; font-weight: 700; }
+      .nav-item .nav-icon { font-size: 18px; margin-bottom: 2px; }
+
+      /* 地图加载失败提示 */
+      .map-fallback {
+        position: absolute;
+        left: 50%; top: 50%;
+        transform: translate(-50%, -50%);
+        padding: 20px 28px;
+        color: #ff8a80;
+        background: rgba(40, 10, 10, 0.85);
+        border: 1px solid #c00;
+        border-radius: 6px;
+        font-size: 14px;
+        z-index: 30;
+      }
+    </style>
+
+    <!-- 百度地图 WebGL 脚本 -->
+    <script type="text/javascript"
+            src="https://api.map.baidu.com/api?v=3.0&type=webgl&ak=ermndtUETCVpeJ8vBHGRkvtmZSceV8bp"></script>
+
+    <script type="text/javascript" src="qwebchannel.js"></script>
+  </head>
+
+  <body>
+    <!-- 地图底板 -->
+    <div id="container"></div>
+
+    <!-- 顶部标题栏 -->
+    <div class="top-bar">
+      <span class="back">&lt;&lt; 返回 &nbsp; 2025-10-10 09:18:40</span>
+      <div class="title">无人机“AI”智能巡检平台</div>
+    </div>
+
+    <!-- 左侧面板：无人机列表 + 任务面板 -->
+    <aside class="left-panel">
+      <!-- 无人机列表 -->
+      <section class="panel-card">
+        <div class="card-head">
+          <span class="card-title">无人机列表</span>
+          <span class="card-count" id="droneCount"></span>
+        </div>
+        <div class="card-body">
+          <div class="list" id="droneList"></div>
+        </div>
+      </section>
+
+      <!-- 任务面板（数据管理） -->
+      <section class="panel-card">
+        <div class="card-head">
+          <span class="card-title">任务面板</span>
+          <span class="card-count">数据管理</span>
+        </div>
+        <div class="card-body">
+          <!-- 筛选区 -->
+          <div class="filter-grid">
+            <div class="filter-item">
+              <label>巡检对象</label>
+              <select id="filterTarget">
+                <option value="">请选择巡检对象</option>
+                <option>变电站</option>
+                <option>输电线路</option>
+                <option>油气管道</option>
+                <option>园区厂房</option>
+              </select>
+            </div>
+            <div class="filter-item">
+              <label>无人机</label>
+              <select id="filterDrone">
+                <option value="">请选择无人机</option>
+              </select>
+            </div>
+            <div class="filter-item">
+              <label>开始日期</label>
+              <input type="date" id="filterStart" />
+            </div>
+            <div class="filter-item">
+              <label>结束日期</label>
+              <input type="date" id="filterEnd" />
+            </div>
+            <div class="filter-item full">
+              <label>任务名称</label>
+              <input type="text" id="filterTaskName" placeholder="请输入任务名称" />
+            </div>
+          </div>
+          <div class="filter-actions">
+            <button class="btn-search" id="btnSearch">搜索</button>
+          </div>
+
+          <!-- 任务列表 -->
+          <div class="list" id="taskList" style="margin-top:10px;"></div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- 底部导航栏 -->
+    <nav class="bottom-bar">
+      <div class="nav-item"><div class="nav-icon">▣</div>大屏展示</div>
+      <div class="nav-item"><div class="nav-icon">✈</div>飞行管理</div>
+      <div class="nav-item"><div class="nav-icon">➤</div>航线管理</div>
+      <div class="nav-item"><div class="nav-icon">▤</div>任务管理</div>
+      <div class="nav-item active"><div class="nav-icon">◫</div>数据管理</div>
+      <div class="nav-item"><div class="nav-icon">✛</div>设备管理</div>
+    </nav>
+
+    <script type="text/javascript">
+      // ===================== 示例数据（后续可由 C++ 经 WebChannel 推送） =====================
+      // 无人机：id、名称、在线状态、电量、位置、经度、纬度
+      var drones = [
+        { id: "UAV-001", name: "巡检一号", online: true,  battery: 86, location: "成华区·变电一所",   lng: 104.105, lat: 30.662 },
+        { id: "UAV-002", name: "巡检二号", online: true,  battery: 64, location: "锦江区·线路走廊",   lng: 104.090, lat: 30.650 },
+        { id: "UAV-003", name: "巡检三号", online: false, battery: 42, location: "高新区·园区厂房",   lng: 104.060, lat: 30.570 },
+        { id: "UAV-004", name: "巡检四号", online: true,  battery: 91, location: "武侯区·油气管道",   lng: 104.040, lat: 30.630 }
+      ];
+
+      // 任务：任务对象、无人机、时间安排、状态（done 已完成 / partial 部分完成 / doing 进行中）
+      var tasks = [
+        { target: "110kV 成华线变电站", drone: "巡检一号", time: "2025-1-1 00:00:00", status: "partial" },
+        { target: "输电线路走廊巡检",   drone: "巡检二号", time: "2025-2-7 01:01",   status: "done" },
+        { target: "园区厂房外观巡检",   drone: "巡检三号", time: "2025-3-10 02:02",  status: "partial" },
+        { target: "油气管道沿线巡查",   drone: "巡检四号", time: "2025-4-4 03:03",   status: "done" },
+        { target: "变电站设备精细化巡检", drone: "巡检一号", time: "2025-5-5 04:04",  status: "partial" },
+        { target: "输电线路通道树障排查", drone: "巡检二号", time: "2025-6-6 05:05",  status: "done" }
+      ];
+
+      var statusText = { done: "已完成", partial: "部分完成", doing: "进行中" };
+      var statusClass = { done: "badge-done", partial: "badge-partial", doing: "badge-doing" };
+
+      // ===================== 列表渲染 =====================
+      function renderDroneList() {
+        var box = document.getElementById("droneList");
+        box.innerHTML = "";
+        drones.forEach(function (d) {
+          var item = document.createElement("div");
+          item.className = "list-item";
+          item.innerHTML =
+            '<div class="row1">' +
+              '<span class="name">' + d.name + '（' + d.id + '）</span>' +
+              '<span class="status-dot ' + (d.online ? "status-online" : "status-offline") + '">' +
+                (d.online ? "在线" : "离线") + '</span>' +
+            '</div>' +
+            '<div class="meta">电量：' + d.battery + '%　位置：' + d.location + '</div>';
+          box.appendChild(item);
+        });
+        document.getElementById("droneCount").innerText = drones.length + " 架";
+
+        // 同步填充“无人机”下拉筛选框
+        var sel = document.getElementById("filterDrone");
+        sel.innerHTML = '<option value="">请选择无人机</option>';
+        drones.forEach(function (d) {
+          var opt = document.createElement("option");
+          opt.value = d.name;
+          opt.innerText = d.name;
+          sel.appendChild(opt);
+        });
+      }
+
+      function renderTaskList(list) {
+        var box = document.getElementById("taskList");
+        box.innerHTML = "";
+        list.forEach(function (t) {
+          var item = document.createElement("div");
+          item.className = "list-item";
+          item.innerHTML =
+            '<div class="row1">' +
+              '<span class="name">' + t.target + '</span>' +
+              '<span class="badge ' + statusClass[t.status] + '">' + statusText[t.status] + '</span>' +
+            '</div>' +
+            '<div class="meta">无人机：' + t.drone + '<br/>时间安排：' + t.time + '</div>';
+          box.appendChild(item);
+        });
+      }
+
+      // 搜索按钮：按任务对象 / 无人机 / 任务名称 / 日期做前端过滤
+      document.getElementById("btnSearch").addEventListener("click", function () {
+        var target = document.getElementById("filterTarget").value;
+        var drone = document.getElementById("filterDrone").value;
+        var name = document.getElementById("filterTaskName").value.trim();
+        var start = document.getElementById("filterStart").value;
+        var end = document.getElementById("filterEnd").value;
+
+        var filtered = tasks.filter(function (t) {
+          if (target && t.target.indexOf(target) === -1) return false;
+          if (drone && t.drone !== drone) return false;
+          if (name && t.target.indexOf(name) === -1) return false;
+          if (start && t.time < start) return false;
+          if (end && t.time > end + " 23:59:59") return false;
+          return true;
+        });
+        renderTaskList(filtered);
+      });
+
+      // ===================== 地图初始化 =====================
+      var map = null;
+      var markers = [];
+
+      function initMap() {
+        map = new BMapGL.Map("container");
+        // 默认中心点：成都
+        var center = new BMapGL.Point(104.065735, 30.659462);
+        map.centerAndZoom(center, 15);
+        map.enableScrollWheelZoom(true);
+        map.addControl(new BMapGL.ScaleControl());
+
+        // 为每架无人机生成标注
+        drones.forEach(function (d) {
+          addDroneMarker(d.lng, d.lat, d.name);
+        });
+      }
+
+      function addDroneMarker(lng, lat, name) {
+        if (!map) return;
+        var point = new BMapGL.Point(lng, lat);
+        var marker = new BMapGL.Marker(point);
+        map.addOverlay(marker);
+        markers.push(marker);
+
+        var infoWindow = new BMapGL.InfoWindow(name || "无人机", {
+          width: 200,
+          height: 80
+        });
+        marker.addEventListener("click", function () {
+          map.openInfoWindow(infoWindow, point);
+        });
+      }
+
+      // 供 C++ 侧通过 WebChannel 调用的全局接口
+      function addMarker(lng, lat) {
+        addDroneMarker(lng, lat, "外部设备");
+      }
+
+      // ===================== Qt <-> JS 通道注册 =====================
+      function initWebChannel() {
+        if (typeof QWebChannel === "undefined") return;
+        new QWebChannel(qt.webChannelTransport, function (channel) {
+          window.JSInterface = channel.objects.JSInterface;
+        });
+      }
+
+      // ===================== 启动 =====================
+      renderDroneList();
+      renderTaskList(tasks);
+
+      if (typeof BMapGL === "undefined") {
+        document.getElementById("container").innerHTML =
+          '<div class="map-fallback">百度地图脚本加载失败：请检查网络连接或地图 AK 是否有效</div>';
+      } else {
+        initMap();
+      }
+      initWebChannel();
+    </script>
+  </body>
+</html>

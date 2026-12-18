@@ -1,6 +1,7 @@
-add_library(message_bus_lib STATIC
+﻿add_library(message_bus_lib STATIC
     mqtt/mqttbackend.h      mqtt/mqttbackend.cpp
     zmq/zeromqbackend.h     zmq/zeromqbackend.cpp
+    http/httpserver.h http/httpserver.cpp
 )
 
 target_include_directories(message_bus_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

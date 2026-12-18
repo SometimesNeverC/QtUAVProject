@@ -1,0 +1,8 @@
+<!DOCTYPE RCC>
+<RCC>
+    <qresource prefix="/html">
+        <file>index.html</file>
+        <file>qwebchannel.js</file>
+        <file>mainShow.qml</file>
+    </qresource>
+</RCC>

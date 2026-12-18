@@ -1,4 +1,4 @@
-
+﻿
 # 最底层
 
 # ---- 创建静态库 ----
@@ -36,4 +36,7 @@ add_library(storage_lib STATIC
 #   INTERFACE — storage_lib 自己不需要，但依赖者需要（纯头文件库常用）
 #   PUBLIC    — storage_lib 需要 + 依赖者也继承（最常用）
 target_include_directories(storage_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(storage_lib PUBLIC Qt5::Core)
+target_link_libraries(storage_lib PUBLIC
+    Qt5::Core
+    Qt5::Network
+)
