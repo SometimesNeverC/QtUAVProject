@@ -1,3 +1,4 @@
+﻿//位置解析 (temporary)
 #ifndef STATMODULE_H
 #define STATMODULE_H
 

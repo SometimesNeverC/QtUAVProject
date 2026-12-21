@@ -12,6 +12,7 @@
 #include "mapapi/mapapi.h"
 #include "http/httpserver.h"
 #include "geofence/geofencemodule.h"
+#include "datastatistics/datastatisticsmodule.h"
 
 namespace Ui {
 class MapWidget;
@@ -35,6 +36,7 @@ private:
     HttpServer *m_httpServer;
     GeofenceModule *m_geoService;
     MapApi *m_mapProxy;
+    DataStatisticsModule *m_dataStatistics;
 };
 
 #endif // MAPWIDGET_H

@@ -31,12 +31,13 @@ MapWidget::MapWidget(QWidget *parent,
     qDebug() << ":/ entryList:" << QDir(":/").entryList();
     qDebug() << ":/html entryList:" << QDir(":/html").entryList();
 
+    m_dataStatistics = new DataStatisticsModule;
     // ---- Qt <-> 网页 JavaScript 双向通信通道 ----
     // 给当前页面设置 WebChannel，并向网页注册名为 JSInterface 的对象。
     // 注意：注册对象必须是 QObject 子类；这里把 QWebEngineView 自身暴露给 JS，
     // 网页端通过 window.JSInterface 即可调用其槽函数/读取属性。
     m_webChannel = new QWebChannel(this);
-    m_webChannel->registerObject("JSInterface", m_geoService);
+    m_webChannel->registerObject("JSInterface", m_dataStatistics);
     ui->widget->page()->setWebChannel(m_webChannel);
 
 
@@ -50,7 +51,7 @@ MapWidget::MapWidget(QWidget *parent,
     //load 告诉内置浏览器内核，发起一次网络请求，去访问这个地址
 
     // 1. Chromium 内核解析 `http://127.0.0.1:8888/`
-    // 2. 发起 TCP 连接，连到我们自己写的 `SimpleHttpServer`（QTcpServer）
+    // 2. 发起 TCP 连接，连到我们自己写的 `HttpServer`（QTcpServer）
     // 3. 我们的简易服务收到 GET 请求，从 qrc 资源读出 `html/index.html`
     // 4. 把 html 文本 + 响应头返回给浏览器内核
     // 5. Chromium 拿到 html 之后，解析里面的标签、`<script>`（百度地图 JS、qwebchannel.js）

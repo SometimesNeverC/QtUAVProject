@@ -1,8 +1,10 @@
-﻿#ifndef GEOFENCEMODULE_H
+﻿//地理围栏
+#ifndef GEOFENCEMODULE_H
 #define GEOFENCEMODULE_H
 
 #include <QObject>
 #include <QVariant>
+#include <QList>
 
 class GeofenceModule : public QObject
 {
@@ -15,6 +17,10 @@ public:
 
 signals:
     void alertTriggered(const QString &info);
+private:
+
+
+
 };
 
 #endif // GEOFENCEMODULE_H

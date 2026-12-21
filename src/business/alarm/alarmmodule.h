@@ -1,3 +1,4 @@
+﻿//警告信息
 #ifndef ALARMMODULE_H
 #define ALARMMODULE_H
 
