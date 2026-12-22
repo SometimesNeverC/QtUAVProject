@@ -3,7 +3,7 @@
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
 {
-    resize(1200, 850);
+    resize(1800, 950);
     setMinimumSize(600, 450);
 
     if(m_server.startServer(8888))

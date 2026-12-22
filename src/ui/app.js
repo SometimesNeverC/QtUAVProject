@@ -1,16 +1,7 @@
-﻿// 示例数据(后续可由 C++ 经 WebChannel 推送)
-var drones = [
+﻿// 由 C++ 经 WebChannel 推送的全局数据
+var drones = [];
 
-];
-
-var tasks = [
-  { target: "110kV 成华线变电站", drone: "巡检一号", time: "2025-1-1 00:00:00", status: "partial" },
-  { target: "输电线路走廊巡检",   drone: "巡检二号", time: "2025-2-7 01:01",   status: "done" },
-  { target: "园区厂房外观巡检",   drone: "巡检三号", time: "2025-3-10 02:02",  status: "partial" },
-  { target: "油气管道沿线巡查",   drone: "巡检四号", time: "2025-4-4 03:03",   status: "done" },
-  { target: "变电站设备精细化巡检", drone: "巡检一号", time: "2025-5-5 04:04",  status: "partial" },
-  { target: "输电线路通道树障排查", drone: "巡检二号", time: "2025-6-6 05:05",  status: "done" }
-];
+var tasks = [];
 
 var statusText = { done: "已完成", partial: "部分完成", doing: "进行中" };
 
@@ -19,16 +10,16 @@ function renderDroneList() {
     box.innerHTML = "";
 
     drones.forEach(function (d) {
-    var item = document.createElement("div");
-    item.className = "list-item";
-    item.innerHTML =
-      '<div class="row1">' +
-        '<span class="name">' + d.name + '（' + d.id + '）</span>' +
-        '<span class="status-dot ' + (d.online ? "status-online" : "status-offline") + '">' +
-          (d.online ? "在线" : "离线") + '</span>' +
-      '</div>' +
-      '<div class="meta">电量：' + d.battery + '%　位置：' + d.location + '</div>';
-    box.appendChild(item);
+        var item = document.createElement("div");
+        item.className = "list-item";
+        item.innerHTML =
+          '<div class="row1">' +
+            '<span class="name">' + d.name + '（' + d.id + '）</span>' +
+            '<span class="status-dot ' + (d.online ? "status-online" : "status-offline") + '">' +
+              (d.online ? "在线" : "离线") + '</span>' +
+          '</div>' +
+          '<div class="meta">电量：' + d.battery + '%　位置：' + d.location + '</div>';
+        box.appendChild(item);
     });
 
     document.getElementById("droneCount").innerText = drones.length + " 架";
@@ -36,10 +27,10 @@ function renderDroneList() {
     var sel = document.getElementById("filterDrone");
     sel.innerHTML = '<option value="">请选择无人机</option>';
     drones.forEach(function (d) {
-    var opt = document.createElement("option");
-    opt.value = d.name;
-    opt.innerText = d.name;
-    sel.appendChild(opt);
+        var opt = document.createElement("option");
+        opt.value = d.name;
+        opt.innerText = d.name;
+        sel.appendChild(opt);
     });
 }
 
@@ -48,24 +39,24 @@ function renderTaskList(list) {
     box.innerHTML = "";
 
     if (!list.length) {
-    var empty = document.createElement("div");
-    empty.style.cssText = "padding: 36px 10px;text-align:center;color:rgba(190,232,247,.65);font-size:13px;";
-    empty.innerText = "暂无符合条件的任务";
-    box.appendChild(empty);
-    return;
+        var empty = document.createElement("div");
+        empty.style.cssText = "padding: 36px 10px;text-align:center;color:rgba(190,232,247,.65);font-size:13px;";
+        empty.innerText = "暂无符合条件的任务";
+        box.appendChild(empty);
+        return;
     }
 
     list.forEach(function (t) {
-    var item = document.createElement("div");
-    item.className = "task-item";
-    item.innerHTML =
-      '<div class="task-title">' + t.target + '</div>' +
-      '<div class="task-status ' + t.status + '">' + statusText[t.status] + '</div>' +
-      '<div class="task-meta">' +
-        '<strong>无人机：</strong>' + t.drone + '<br>' +
-        '<strong>时间安排：</strong>' + t.time +
-      '</div>';
-    box.appendChild(item);
+        var item = document.createElement("div");
+        item.className = "task-item";
+        item.innerHTML =
+          '<div class="task-title">' + t.target + '</div>' +
+          '<div class="task-status ' + t.status + '">' + statusText[t.status] + '</div>' +
+          '<div class="task-meta">' +
+            '<strong>无人机：</strong>' + t.drone + '<br>' +
+            '<strong>时间安排：</strong>' + t.time +
+          '</div>';
+        box.appendChild(item);
     });
 }
 
@@ -77,12 +68,12 @@ document.getElementById("btnSearch").addEventListener("click", function () {
     var end = document.getElementById("filterEnd").value;
 
     var filtered = tasks.filter(function (t) {
-    if (target && t.target.indexOf(target) === -1) return false;
-    if (drone && t.drone !== drone) return false;
-    if (name && t.target.indexOf(name) === -1) return false;
-    if (start && t.time < start) return false;
-    if (end && t.time > end + " 23:59:59") return false;
-    return true;
+        if (target && t.target.indexOf(target) === -1) return false;
+        if (drone && t.drone !== drone) return false;
+        if (name && t.target.indexOf(name) === -1) return false;
+        if (start && t.time < start) return false;
+        if (end && t.time > end + " 23:59:59") return false;
+        return true;
     });
 
     renderTaskList(filtered);
@@ -111,11 +102,11 @@ function initMap() {
 
     //设置地图样式
     map.setMapStyle({
-    styleId: "8c947fbe30b9c0ffc6543a1e9eb8adfb"
+        styleId: "8c947fbe30b9c0ffc6543a1e9eb8adfb"
     });
 
     drones.forEach(function (d) {
-    addDroneMarker(d.lng, d.lat, d.name);
+        addDroneMarker(d.lng, d.lat, d.name);
     });
 }
 
@@ -128,12 +119,12 @@ function addDroneMarker(lng, lat, name) {
     markers.push(marker);
 
     var infoWindow = new BMapGL.InfoWindow(name || "无人机", {
-    width: 200,
-    height: 80
+        width: 200,
+        height: 80
     });
 
     marker.addEventListener("click", function () {
-    map.openInfoWindow(infoWindow, point);
+        map.openInfoWindow(infoWindow, point);
     });
 }
 
@@ -141,22 +132,79 @@ function addMarker(lng, lat) {
     addDroneMarker(lng, lat, "外部设备");
 }
 
-// ===================== Qt <-> JS 通道注册 =====================
-function initWebChannel() {
-    if (typeof QWebChannel === "undefined") return;
-    new QWebChannel(qt.webChannelTransport, function (channel) {
-        const uavData = channel.objects.JSInterface;
-        uavData.uavListChanged.connect(function(){
-            drones = uavData.getUavList();
-        })
-        drones = uavData.getUavList();
-        console.log(drones);
+// 通用数据加载：通过 Q_INVOKABLE 方法名获取数组
+function loadArray(channelObject, methodName) {
+    return channelObject[methodName]().then(function (data) {
+        return Array.isArray(data) ? data : [];
     });
 }
 
+// 刷新无人机列表
+function refreshUavList(totalData) {
+    return loadArray(totalData, "getUavList").then(function (data) {
+        drones = data;
+        renderDroneList();
+    });
+}
+
+// 刷新任务列表
+function refreshTaskList(totalData) {
+    return loadArray(totalData, "getTaskList").then(function (data) {
+        tasks = data;
+        renderTaskList(tasks);
+    });
+}
+
+// 数据配置：后续新增数据只在这里添加
+var dataLoaders = [
+    {
+        signal: "uavListChanged",
+        refresh: refreshUavList
+    },
+    {
+        signal: "taskListChanged",
+        refresh: refreshTaskList
+    }
+];
+
+//绑定信号
+function bindDataSignals(totalData) {
+    dataLoaders.forEach(function (item) {
+        totalData[item.signal].connect(function () {
+            item.refresh(totalData);
+        });
+    });
+}
+
+//异步加载初始化数据
+function loadInitialData(totalData) {
+    return Promise.all(
+        dataLoaders.map(function (item) {
+            return item.refresh(totalData);
+        })
+    );
+}
+
+// ===================== Qt <-> JS 通道注册 =====================
+// getUavList() 是 Q_INVOKABLE 的异步 RPC 方法,
+// 调用后返回的不是数据本身，而是一个 Promise
+//（QWebChannel 调用会返回 Promise，数据要在 .then 里拿）。
+function initWebChannel() {
+    if (typeof QWebChannel === "undefined") return;
+
+    new QWebChannel(qt.webChannelTransport, function (channel) {
+        const totalData = channel.objects.JSInterface;
+
+        bindDataSignals(totalData);
+
+        loadInitialData(totalData).catch(function (err) {
+            console.error("获取初始数据失败：", err);
+        });
+    });
+}
+
+
 // ===================== 启动 =====================
-renderDroneList();
-renderTaskList(tasks);
 
 if (typeof BMapGL === "undefined") {
     document.getElementById("container").innerHTML =
